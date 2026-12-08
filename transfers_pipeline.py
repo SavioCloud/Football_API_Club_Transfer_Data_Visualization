@@ -1,5 +1,6 @@
 """
-Fetch transfers for the top 10 clubs from API-Football, cache them to JSON,
+Pick the top clubs from API-Football league standings (by default the top 2
+in each big 5 league, current season), fetch their transfers, cache them to JSON,
 load them into MongoDB Atlas, and print some basic stats.
 
 Setup:
@@ -9,15 +10,17 @@ Setup:
         MONGO_URI=mongodb+srv://user:pass@cluster.xxxxx.mongodb.net/
 
 Run:
-    python transfers_pipeline.py fetch    # uses 10 API requests, saves raw_transfers.json
+    python transfers_pipeline.py fetch    # 1 call per league + 1 per club, saves top_clubs.json and raw_transfers.json
+    python transfers_pipeline.py fetch --season 2025 --per-league 3
+    python transfers_pipeline.py fetch --leagues 39 --per-league 10   # top 10 of the Premier League
     python transfers_pipeline.py load     # pushes cleaned docs into MongoDB
     python transfers_pipeline.py stats    # runs basic stats on the DB
 """
 
+import argparse
 import json
 import os
 import re
-import sys
 import time
 
 import requests
@@ -33,34 +36,66 @@ CACHE_FILE = "raw_transfers.json"
 DB_NAME = "SoccerDataVis"
 COLLECTION = "transfers"
 
-# API-Football team IDs. Double check with /teams?search=<name> if anything looks off.
-TOP_CLUBS = {
-    42: "Arsenal",
-    50: "Manchester City",
-    40: "Liverpool",
-    33: "Manchester United",
-    49: "Chelsea",
-    541: "Real Madrid",
-    529: "Barcelona",
-    157: "Bayern Munich",
-    85: "Paris Saint Germain",
-    505: "Inter",
-}
+CLUBS_FILE = "top_clubs.json"
+
+
+def current_season():
+    """Football seasons start around August, so Dec 2026 is season 2026 and Mar 2027 is still 2026."""
+    today = time.localtime()
+    return today.tm_year if today.tm_mon >= 7 else today.tm_year - 1
+
+
+# Defaults, all changeable from the command line (see the Run section at the top).
+DEFAULT_LEAGUES = "39,140,135,78,61"  # API-Football IDs: Premier League, La Liga, Serie A, Bundesliga, Ligue 1
+DEFAULT_PER_LEAGUE = 2
+
+
+def api_get(endpoint, params):
+    r = requests.get(f"{BASE_URL}/{endpoint}", headers={"x-apisports-key": API_KEY}, params=params)
+    data = r.json()
+    if data.get("errors"):
+        raise RuntimeError(f"API error on /{endpoint} {params}: {data['errors']}")
+    time.sleep(7)  # free tier is about 10 requests/minute
+    return data["response"]
+
+
+def pick_top_clubs(leagues, season, per_league):
+    """Take the top clubs from each league's standings (one API call per league)."""
+    print(f"Ranking clubs by season {season} standings")
+    clubs = {}
+    for league_id in leagues:
+        resp = api_get("standings", {"league": league_id, "season": season})
+        if not resp:
+            print(f"League {league_id}: no standings for season {season}, skipping")
+            continue
+        league = resp[0]["league"]
+        for row in league["standings"][0][:per_league]:
+            clubs[row["team"]["id"]] = row["team"]["name"]
+            print(f"{league['name']} #{row['rank']}: {row['team']['name']} (ID {row['team']['id']})")
+    with open(CLUBS_FILE, "w") as f:
+        json.dump(clubs, f)
+    return clubs
+
+
+def load_top_clubs():
+    """Read the clubs picked during fetch, so load and stats need no API calls."""
+    with open(CLUBS_FILE) as f:
+        return {int(k): v for k, v in json.load(f).items()}
 
 
 # ---------- 1. fetch (hits the API once per club, then caches) ----------
-def fetch():
-    headers = {"x-apisports-key": API_KEY}
+def fetch(args):
+    leagues = [int(x) for x in args.leagues.split(",")]
+    clubs = pick_top_clubs(leagues, args.season, args.per_league)
+    print()
     raw = {}
-    for team_id, name in TOP_CLUBS.items():
-        r = requests.get(f"{BASE_URL}/transfers", headers=headers, params={"team": team_id})
-        data = r.json()
-        if data.get("errors"):
-            print(f"{name}: API error {data['errors']}")
+    for team_id, name in clubs.items():
+        try:
+            raw[team_id] = api_get("transfers", {"team": team_id})
+        except RuntimeError as e:
+            print(f"{name}: {e}")
             continue
-        raw[team_id] = data["response"]
-        print(f"{name}: {len(data['response'])} players")
-        time.sleep(7)  # free tier is about 10 requests/minute
+        print(f"{name}: {len(raw[team_id])} players")
     with open(CACHE_FILE, "w") as f:
         json.dump(raw, f)
     print(f"Saved {CACHE_FILE}")
@@ -91,6 +126,7 @@ def classify(type_str):
 
 
 def clean(raw):
+    top = load_top_clubs()
     docs = []
     for entry in raw.values():
         player = entry["player"]
@@ -106,14 +142,14 @@ def clean(raw):
                 "fee_eur": parse_fee(move["type"]),
                 "from_id": out_t["id"], "from_name": out_t["name"],
                 "to_id": in_t["id"], "to_name": in_t["name"],
-                "from_top10": out_t["id"] in TOP_CLUBS,
-                "to_top10": in_t["id"] in TOP_CLUBS,
+                "from_top10": out_t["id"] in top,
+                "to_top10": in_t["id"] in top,
             })
     return docs
 
 
 # ---------- 3. load into Mongo (upsert so reruns and top10-to-top10 deals don't duplicate) ----------
-def load():
+def load(args=None):
     with open(CACHE_FILE) as f:
         docs = clean(json.load(f))
     col = MongoClient(MONGO_URI)[DB_NAME][COLLECTION]
@@ -133,7 +169,7 @@ def load():
 
 
 # ---------- 4. basic stats ----------
-def stats():
+def stats(args=None):
     col = MongoClient(MONGO_URI)[DB_NAME][COLLECTION]
     print("Total transfers:", col.count_documents({}))
 
@@ -142,7 +178,7 @@ def stats():
         print(f"  {r['_id']}: {r['n']}")
 
     print("\nIn / out / net spend per top club (disclosed fees only):")
-    for tid, name in TOP_CLUBS.items():
+    for tid, name in load_top_clubs().items():
         n_in = col.count_documents({"to_id": tid})
         n_out = col.count_documents({"from_id": tid})
         spent = next(col.aggregate([{"$match": {"to_id": tid}},
@@ -172,5 +208,10 @@ def stats():
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"fetch": fetch, "load": load, "stats": stats}.get(cmd, lambda: print(__doc__))()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("step", choices=["fetch", "load", "stats"])
+    parser.add_argument("--leagues", default=DEFAULT_LEAGUES, help="comma separated API-Football league IDs")
+    parser.add_argument("--season", type=int, default=current_season(), help="season to rank clubs by (default: current)")
+    parser.add_argument("--per-league", type=int, default=DEFAULT_PER_LEAGUE, help="clubs to take from each league")
+    args = parser.parse_args()
+    {"fetch": fetch, "load": load, "stats": stats}[args.step](args)
