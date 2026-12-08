@@ -1,2 +1,23 @@
+# Environment variables (contains secrets)
 .env
+
+# Cached API responses
 raw_transfers.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

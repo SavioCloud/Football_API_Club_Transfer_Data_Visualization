@@ -7,6 +7,11 @@ Setup:
     Create a .env file next to this script (do NOT commit it):
         API_FOOTBALL_KEY=your_key
         MONGO_URI=mongodb+srv://user:pass@cluster.xxxxx.mongodb.net/
+        BASE_URL=https://v3.football.api-sports.io
+        DB_NAME=SoccerDataVis
+        COLLECTION=transfers
+        CACHE_FILE=raw_transfers.json
+        RATE_LIMIT_SLEEP=7
 
 Run:
     python transfers_pipeline.py fetch    # uses 10 API requests, saves raw_transfers.json
@@ -28,10 +33,11 @@ load_dotenv()
 
 API_KEY = os.getenv("API_FOOTBALL_KEY")
 MONGO_URI = os.getenv("MONGO_URI")
-BASE_URL = "https://v3.football.api-sports.io"
-CACHE_FILE = "raw_transfers.json"
-DB_NAME = "SoccerDataVis"
-COLLECTION = "transfers"
+BASE_URL = os.getenv("BASE_URL", "https://v3.football.api-sports.io")
+CACHE_FILE = os.getenv("CACHE_FILE", "raw_transfers.json")
+DB_NAME = os.getenv("DB_NAME", "SoccerDataVis")
+COLLECTION = os.getenv("COLLECTION", "transfers")
+RATE_LIMIT_SLEEP = int(os.getenv("RATE_LIMIT_SLEEP", "7"))
 
 # API-Football team IDs. Double check with /teams?search=<name> if anything looks off.
 TOP_CLUBS = {
@@ -60,7 +66,7 @@ def fetch():
             continue
         raw[team_id] = data["response"]
         print(f"{name}: {len(data['response'])} players")
-        time.sleep(7)  # free tier is about 10 requests/minute
+        time.sleep(RATE_LIMIT_SLEEP)  # free tier is about 10 requests/minute
     with open(CACHE_FILE, "w") as f:
         json.dump(raw, f)
     print(f"Saved {CACHE_FILE}")
@@ -92,23 +98,24 @@ def classify(type_str):
 
 def clean(raw):
     docs = []
-    for entry in raw.values():
-        player = entry["player"]
-        for move in entry["transfers"]:
-            out_t, in_t = move["teams"]["out"], move["teams"]["in"]
-            docs.append({
-                "player_id": player["id"],
-                "player_name": player["name"],
-                "date": move["date"],
-                "year": int(move["date"][:4]) if move.get("date") else None,
-                "type_raw": move["type"],
-                "type": classify(move["type"]),
-                "fee_eur": parse_fee(move["type"]),
-                "from_id": out_t["id"], "from_name": out_t["name"],
-                "to_id": in_t["id"], "to_name": in_t["name"],
-                "from_top10": out_t["id"] in TOP_CLUBS,
-                "to_top10": in_t["id"] in TOP_CLUBS,
-            })
+    for team_entries in raw.values():  # team_entries = list of player objects for one team
+        for entry in team_entries:     # entry = single player object with "player" and "transfers"
+            player = entry["player"]
+            for move in entry["transfers"]:
+                out_t, in_t = move["teams"]["out"], move["teams"]["in"]
+                docs.append({
+                    "player_id": player["id"],
+                    "player_name": player["name"],
+                    "date": move["date"],
+                    "year": int(move["date"][:4]) if move.get("date") else None,
+                    "type_raw": move["type"],
+                    "type": classify(move["type"]),
+                    "fee_eur": parse_fee(move["type"]),
+                    "from_id": out_t["id"], "from_name": out_t["name"],
+                    "to_id": in_t["id"], "to_name": in_t["name"],
+                    "from_top10": out_t["id"] in TOP_CLUBS,
+                    "to_top10": in_t["id"] in TOP_CLUBS,
+                })
     return docs
 
 
