@@ -28,7 +28,9 @@ The preprocessing workflow included:
 5. Assigning league labels based on the 2025–26 reference rosters.
 6. Exporting the cleaned transfer and geographic club datasets for use in D3.js.
 Exploratory data analysis was also performed in Python to investigate transfer patterns before developing the interactive dashboard.
-Visualization Design
+
+**Visualization Design**
+
 The geographic map is the main visualization because it makes the spatial relationships between clubs easier to explore. Curved quadratic Bézier paths connect origin and destination clubs, while color distinguishes transfer categories.
 Transfer type	Color
 Paid transfer	Blue
