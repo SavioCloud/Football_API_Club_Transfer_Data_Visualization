@@ -3,6 +3,7 @@
 An interactive data visualization dashboard for exploring soccer player transfers across Europe's Big Five leagues. The project uses a geographic network map built with D3.js to show how players move between clubs, how transfer activity varies over time, and how disclosed transfer fees differ across clubs and leagues.
 
 **Project Overview**
+
 Soccer transfers are often presented in tables that make geographic relationships and movement patterns difficult to identify. This project provides an interactive alternative that allows users to explore transfer connections, compare clubs, and investigate individual player transfers through a single dashboard.
 
 The application supports 96 selectable clubs from the 2025–26 rosters of the Premier League, La Liga, Serie A, Bundesliga, and Ligue 1. The unrestricted dashboard displays 4,508 mapped transfer records from the available dataset. Additional clubs outside these leagues are included as transfer partners when their geographic coordinates are available.
