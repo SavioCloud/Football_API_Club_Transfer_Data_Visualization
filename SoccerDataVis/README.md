@@ -31,12 +31,12 @@ Exploratory data analysis was also performed in Python to investigate transfer p
 
 
 The geographic map is the main visualization because it makes the spatial relationships between clubs easier to explore. Curved quadratic Bézier paths connect origin and destination clubs, while color distinguishes transfer categories.
-Transfer type	Color
-Paid transfer	Blue
-Loan	Orange
-Free transfer	Green
-Loan return	Pink
-Unknown	Gray
+Transfer type =	Color
+Paid transfer =	Blue
+Loan =	Orange
+Free transfer =	Green
+Loan = return	Pink
+Unknown =	Gray
 
 
 Club markers use a square-root radius scale to approximately represent transfer activity through circle area. Marker sizes are recalculated for the current filtered view. Selected clubs are highlighted in orange, and transfer lines become more transparent in broad overview modes to reduce clutter.
@@ -44,7 +44,7 @@ Club markers use a square-root radius scale to approximately represent transfer 
 The dashboard follows an overview, filter, and details-on-demand approach: users can begin with a geographic overview, narrow the data using filters, and then select an individual transfer to inspect player details. Summary statistics update alongside the map.
 Understanding the Statistics
 All dashboard statistics are calculated from the currently filtered, mapped transfer records.
-Metric	Definition
+Metric = 	Definition
 Total transfers	Number of matching mapped transfer records
 Paid transfers	Number of records classified as Fee
 Loans	Number of records classified as Loan, excluding loan returns
