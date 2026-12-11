@@ -46,7 +46,7 @@ Additional clubs outside these leagues are included as transfer partners when th
 
 ## Data Collection and Preprocessing
 
-Transfer data was collected using **API-Football** and stored in **MongoDB** before being exported to CSV. Python and pandas were used to prepare the data for visualization.
+Transfer data was collected using API-Football and stored in MongoDB before being exported to CSV. Python and pandas were used to prepare the data for visualization.
 
 ### Data Pipeline
 
@@ -93,17 +93,6 @@ The geographic map is the main visualization because it makes spatial relationsh
 
 Club markers use a square-root radius scale to approximately represent transfer activity through circle area. Marker sizes are recalculated for the current filtered view.
 
-### Interaction Design
-
-The dashboard follows the **overview, filter, and details-on-demand** approach:
-
-1. **Overview:** Begin with a geographic overview of transfer activity.
-2. **Filter:** Narrow the data using league, club, year, and transfer filters.
-3. **Details on Demand:** Select an individual transfer to inspect player details and recorded transfer history.
-
-Summary statistics update dynamically alongside the map.
-
----
 
 ## Understanding the Statistics
 
@@ -126,7 +115,6 @@ All dashboard statistics are calculated from the currently filtered, mapped tran
 - **Negative net spend:** More disclosed transfer fees were received than paid.
 - **Undisclosed fees:** Excluded from monetary calculations.
 
-> **Note:** For league-level and All Leagues views, transfers within the selected group are included in the overall transfer count but excluded from incoming/outgoing flow and net spending calculations.
 
 ---
 
@@ -181,11 +169,10 @@ Navigate to the following URL in your web browser:
 
 ### Requirements
 
-- Python 3
+- Python 
 - A modern web browser
 - An internet connection to load D3.js and the remote world GeoJSON file
 
-> **Note:** No MongoDB connection, API key, or additional API-Football requests are required to run the dashboard using the provided CSV files. Use a local web server rather than opening the HTML file directly so the browser can load the datasets correctly.
 
 ---
 
