@@ -1,4 +1,5 @@
 **Global Soccer Transfer Explorer**
+
 An interactive data visualization dashboard for exploring soccer player transfers across Europe's Big Five leagues. The project uses a geographic network map built with D3.js to show how players move between clubs, how transfer activity varies over time, and how disclosed transfer fees differ across clubs and leagues.
 
 **Project Overview**
