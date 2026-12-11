@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Soccer Transfer Explorer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+
+    <h1>Global Soccer Transfer Explorer</h1>
+    <p>Explore player movements between soccer clubs.</p>
+
+    <!-- Filter Bar -->
+
+    <label for="leagueFilter">Select League:</label>
+    <select id="leagueFilter">
+        <option value="all">All Leagues</option>
+        <option value="Premier League">Premier League</option>
+        <option value="La Liga">La Liga</option>
+        <option value="Serie A">Serie A</option>
+        <option value="Bundesliga">Bundesliga</option>
+        <option value="Ligue 1">Ligue 1</option>
+    </select>
+
+    <label for="clubFilter">Select Club:</label>
+    <select id="clubFilter">
+        <option value="all">All Clubs</option>
+    </select>
+
+    <label for="yearFilter">Year:</label>
+    <select id="yearFilter">
+        <option value="all">All Years</option>
+    </select>
+
+    <label for="typeFilter">Transfer Type:</label>
+    <select id="typeFilter">
+        <option value="all">All Types</option>
+    </select>
+
+    <label for="directionFilter">Direction:</label>
+    <select id="directionFilter" disabled>
+        <option value="all">All Directions</option>
+        <option value="incoming">Incoming</option>
+        <option value="outgoing">Outgoing</option>
+    </select>
+
+    <button id="resetFilters">Reset Filters</button>
+
+    <!-- Dynamic Summary Statistics -->
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Transfers</h3>
+            <p id="totalTransfers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Paid Transfers</h3>
+            <p id="paidTransfers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Loans</h3>
+            <p id="loanTransfers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Disclosed Fees</h3>
+            <p id="totalFees">€0</p>
+        </div>
+
+    </div>
+
+    <!-- Transfer Count -->
+
+    <p id="transferCount"></p>
+
+    <!-- Transfer Type Legend -->
+
+    <div id="legend">
+        <span style="color:#0072B2">● Paid Transfer</span>
+        <span style="color:#E69F00">● Loan</span>
+        <span style="color:#009E73">● Free Transfer</span>
+        <span style="color:#CC79A7">● Loan Return</span>
+        <span style="color:#999999">● Unknown</span>
+    </div>
+
+    <!-- Main Dashboard Layout -->
+
+    <div class="dashboard-layout">
+
+        <!-- Left Side: Interactive Map -->
+
+        <div class="map-container">
+
+            <!-- Geographic View Presets -->
+
+            <div class="map-presets">
+                <button id="europeView">Europe</button>
+                <button id="globalView">Global</button>
+            </div>
+
+            <!-- Zoom Controls -->
+
+            <div class="zoom-controls">
+                <button id="zoomIn" aria-label="Zoom in">+</button>
+                <button id="zoomOut" aria-label="Zoom out">−</button>
+            </div>
+
+            <!-- D3.js Map -->
+
+            <div id="map"></div>
+
+        </div>
+
+        <!-- Right Side: Summary and Detail Panel -->
+
+        <aside class="detail-panel">
+
+            <h2>Transfer Summary</h2>
+
+            <div class="detail-stat">
+                <span>Incoming Transfers</span>
+                <strong id="incomingTransfers">0</strong>
+            </div>
+
+            <div class="detail-stat">
+                <span>Outgoing Transfers</span>
+                <strong id="outgoingTransfers">0</strong>
+            </div>
+
+            <div class="detail-stat">
+                <span>Net Transfer Flow</span>
+                <strong id="netFlow">0</strong>
+            </div>
+
+            <div class="detail-stat">
+                <span>Net Disclosed Spend</span>
+                <strong id="netSpend">€0</strong>
+            </div>
+
+            <hr>
+
+            <!-- Selected Player Information -->
+
+            <h2>Selected Player</h2>
+
+            <div id="playerDetails">
+                <p>
+                    Click a transfer connection to explore
+                    player details.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
