@@ -1,7 +1,7 @@
-Global Soccer Transfer Explorer
+**Global Soccer Transfer Explorer**
 An interactive data visualization dashboard for exploring soccer player transfers across Europe's Big Five leagues. The project uses a geographic network map built with D3.js to show how players move between clubs, how transfer activity varies over time, and how disclosed transfer fees differ across clubs and leagues.
 
-Project Overview
+**Project Overview**
 Soccer transfers are often presented in tables that make geographic relationships and movement patterns difficult to identify. This project provides an interactive alternative that allows users to explore transfer connections, compare clubs, and investigate individual player transfers through a single dashboard.
 
 The application supports 96 selectable clubs from the 2025–26 rosters of the Premier League, La Liga, Serie A, Bundesliga, and Ligue 1. The unrestricted dashboard displays 4,508 mapped transfer records from the available dataset. Additional clubs outside these leagues are included as transfer partners when their geographic coordinates are available.
@@ -64,7 +64,7 @@ HTML, CSS, JavaScript	Dashboard structure, styling, and functionality
 GeoJSON	World map geographic boundaries
 
 
-How to Run Locally
+**How to Run Locally**
 1. Download or clone the project repository.
 2. Open a terminal in the folder containing index.html.
 3. Start a local web server using Python 3:
@@ -73,7 +73,7 @@ How to Run Locally
 5. Select a league and club, adjust the filters, and click transfer connections to explore individual players.
 An internet connection is required to load D3.js and the remote world GeoJSON file. No MongoDB connection, API key, or additional API-Football requests are required to run the dashboard with the provided CSV files. Use a local server rather than opening the HTML file directly so the browser can load the CSV datasets correctly.
 
-Limitations
+**Limitations**
 - The dashboard uses available transfer records, not a complete historical record of every soccer transfer.
 - Only transfers with known coordinates for both clubs can appear on the map. Records involving unmapped clubs may still appear in individual player histories.
 - League membership is based on the 2025–26 reference rosters rather than each club's historical league membership at the time of transfer.
